@@ -1,14 +1,10 @@
 # Local Testing
 
 Use the `example` app for validation through the same flow used by real
-consumers. The committed `example/pubspec.yaml` pins the **published**
-version (`vrtx_flutter: ^x.y.z`), so CI builds the example against the real
-pub.dev artifact — exactly what consumers get.
-
-For local iteration on in-tree changes, swap `example/pubspec.yaml` to
-`path: ..` so changes in `lib/`, `android/`, or `ios/` are picked up
-automatically, then run `flutter pub get` in `example/`. Don't commit that
-swap — the committed version constraint is what CI builds against.
+consumers. `example/pubspec.yaml` depends on the plugin through `path: ../`, so
+local runs and CI both build the code in this repository. Don't replace it
+with a pub.dev version constraint: CI would then test the published package
+instead of the change under review.
 
 ## First-time setup
 
@@ -59,7 +55,12 @@ cd example/ios && pod update VRTX
 The version must match a release published to CocoaPods trunk
 (<https://github.com/vrtx-fintech/vrtx-ios/releases>).
 
-## Testing the published package
+## Releasing
+
+Bump the version in `pubspec.yaml` and `ios/vrtx_flutter.podspec` together and
+add a `CHANGELOG.md` section for it. When the bump lands on `main`,
+`auto-release.yml` tags it and `release.yml` publishes to pub.dev after
+approval.
 
 Before cutting a release, validate that the package can be published:
 
@@ -67,19 +68,12 @@ Before cutting a release, validate that the package can be published:
 flutter pub publish --dry-run
 ```
 
-The committed `example/pubspec.yaml` already pins the published version, so
-CI exercises the pub.dev artifact end-to-end on every run. After publishing a
-new version, bump that constraint to match and run `flutter pub get` in
-`example/`.
-
-To test unpublished in-tree changes locally, temporarily swap the constraint
-to `path: ..` and rerun `flutter pub get` — but don't commit that swap.
-
 ## Testing notes
 
 - `flutter pub get` in `example/` is required after any change to the plugin's
-  `pubspec.yaml` or after switching between `path:` and version dependencies.
+  `pubspec.yaml`.
 - Rebuild the example app after native changes; hot reload alone is not enough
   for Android or iOS code changes.
-- Run `flutter analyze` and `dart format --set-exit-if-changed .` from the
-  repo root before pushing — CI runs the same checks.
+- Run `flutter analyze`, `dart format --set-exit-if-changed .` and
+  `flutter test` from the repo root before pushing. CI checks `lib/`, analyzes
+  the example and runs the tests.

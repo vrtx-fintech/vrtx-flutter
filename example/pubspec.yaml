@@ -18,16 +18,12 @@ dependencies:
     path: ../
 
 dev_dependencies:
-  flutter_test:
-    sdk: flutter
   very_good_analysis: ^11.0.0
 
 flutter:
   uses-material-design: true
   assets:
     - assets/icon.png
-    - assets/adaptive-icon.png
-    - assets/splash-icon.png
   fonts:
     - family: Inter
       fonts:
