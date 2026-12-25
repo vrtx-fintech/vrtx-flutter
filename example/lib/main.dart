@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:vrtx_flutter/vrtx_flutter.dart';
 import 'package:vrtx_flutter_example/local_config.dart';
 

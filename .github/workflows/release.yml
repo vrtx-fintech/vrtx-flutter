@@ -44,16 +44,18 @@ jobs:
       # See: https://dart.dev/tools/pub/automated-publishing
       id-token: write
     steps:
-      - name: Checkout
+      # The setup action comes from the workflow's own commit, because an older
+      # release tag may not contain it.
+      - name: Checkout workflow files
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Flutter
+        uses: ./.github/actions/setup-flutter
+
+      - name: Checkout release tag
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.inputs.tag || github.ref }}
-
-      - name: Set up Flutter
-        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
-        with:
-          channel: stable
-          cache: true
 
       - name: Install dependencies
         run: flutter pub get
