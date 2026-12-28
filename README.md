@@ -211,7 +211,8 @@ The numeric token groups accept these keys:
 | Error   | `Vrtx.setup(...)` throws a `VrtxError`    |
 | Exit    | `onExit` runs when the native flow closes |
 
-`VrtxError` contains a native `status` code and a human-readable `message`.
+`VrtxError` contains a `status` code from the native side and a human-readable
+`message`.
 
 ## Support
 

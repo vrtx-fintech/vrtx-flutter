@@ -443,22 +443,26 @@ class _HomeScreenState extends State<HomeScreen> {
                         fontFamily: _fontFamily,
                       ),
                       const SizedBox(height: 18),
-                      _LanguageRow(
+                      _TwoOptionRow(
                         label: _languageLabel,
-                        isEnglish: _isEnglish,
+                        isFirstSelected: _isEnglish,
+                        firstLabel: 'English',
+                        secondLabel: 'العربية',
                         fontFamily: _fontFamily,
                         onChanged: (value) {
                           setState(() => _isEnglish = value);
                         },
                       ),
                       const SizedBox(height: 18),
-                      _ModeRow(
+                      _TwoOptionRow(
                         label: _modeLabel,
-                        mode: widget.mode,
-                        lightLabel: _lightModeLabel,
-                        darkLabel: _darkModeLabel,
+                        isFirstSelected: widget.mode == Mode.light,
+                        firstLabel: _lightModeLabel,
+                        secondLabel: _darkModeLabel,
                         fontFamily: _fontFamily,
-                        onChanged: widget.onModeChanged,
+                        onChanged: (isLight) => widget.onModeChanged(
+                          isLight ? Mode.light : Mode.dark,
+                        ),
                       ),
                       const SizedBox(height: 18),
                       _FontDropdownRow(
@@ -629,16 +633,20 @@ class _ExternalReferenceRow extends StatelessWidget {
   }
 }
 
-class _LanguageRow extends StatelessWidget {
-  const _LanguageRow({
+class _TwoOptionRow extends StatelessWidget {
+  const _TwoOptionRow({
     required this.label,
-    required this.isEnglish,
+    required this.isFirstSelected,
+    required this.firstLabel,
+    required this.secondLabel,
     required this.fontFamily,
     required this.onChanged,
   });
 
   final String label;
-  final bool isEnglish;
+  final bool isFirstSelected;
+  final String firstLabel;
+  final String secondLabel;
   final String fontFamily;
   final ValueChanged<bool> onChanged;
 
@@ -661,17 +669,17 @@ class _LanguageRow extends StatelessWidget {
           child: Row(
             children: [
               Expanded(
-                child: _LanguageChoice(
-                  label: 'English',
-                  selected: isEnglish,
+                child: _OptionChoice(
+                  label: firstLabel,
+                  selected: isFirstSelected,
                   fontFamily: fontFamily,
                   onTap: () => onChanged(true),
                 ),
               ),
               Expanded(
-                child: _LanguageChoice(
-                  label: 'العربية',
-                  selected: !isEnglish,
+                child: _OptionChoice(
+                  label: secondLabel,
+                  selected: !isFirstSelected,
                   fontFamily: fontFamily,
                   onTap: () => onChanged(false),
                 ),
@@ -684,116 +692,8 @@ class _LanguageRow extends StatelessWidget {
   }
 }
 
-class _ModeRow extends StatelessWidget {
-  const _ModeRow({
-    required this.label,
-    required this.mode,
-    required this.lightLabel,
-    required this.darkLabel,
-    required this.fontFamily,
-    required this.onChanged,
-  });
-
-  final String label;
-  final Mode mode;
-  final String lightLabel;
-  final String darkLabel;
-  final String fontFamily;
-  final ValueChanged<Mode> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _ControlLabel(label: label, fontFamily: fontFamily),
-        const SizedBox(height: 8),
-        Container(
-          height: 50,
-          padding: const EdgeInsets.all(4),
-          decoration: BoxDecoration(
-            color: colors.surfaceContainerHighest,
-            borderRadius: BorderRadius.circular(14),
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: _ModeChoice(
-                  label: lightLabel,
-                  selected: mode == Mode.light,
-                  fontFamily: fontFamily,
-                  onTap: () => onChanged(Mode.light),
-                ),
-              ),
-              Expanded(
-                child: _ModeChoice(
-                  label: darkLabel,
-                  selected: mode == Mode.dark,
-                  fontFamily: fontFamily,
-                  onTap: () => onChanged(Mode.dark),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _ModeChoice extends StatelessWidget {
-  const _ModeChoice({
-    required this.label,
-    required this.selected,
-    required this.fontFamily,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool selected;
-  final String fontFamily;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: selected ? colors.surfaceContainerLowest : Colors.transparent,
-          borderRadius: BorderRadius.circular(11),
-          boxShadow: selected
-              ? [
-                  BoxShadow(
-                    color: colors.shadow.withValues(alpha: 0.07),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
-                  ),
-                ]
-              : null,
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            color: selected ? colors.onSurface : colors.onSurfaceVariant,
-            fontFamily: fontFamily,
-            fontSize: 12,
-            fontWeight: FontWeight.w800,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _LanguageChoice extends StatelessWidget {
-  const _LanguageChoice({
+class _OptionChoice extends StatelessWidget {
+  const _OptionChoice({
     required this.label,
     required this.selected,
     required this.fontFamily,

@@ -289,14 +289,14 @@ Map<String, Object?> _nonNullMap(Map<String, Object?> values) =>
 
 /// Error thrown by [Vrtx.setup] when the native SDK reports a failure.
 ///
-/// Mirrors the native error object:
-/// - [status]  → iOS `error.status`  / Android `error.status`
-/// - [message] → iOS `error.message` / Android `error.message`
+/// - [status] is the iOS SDK's numeric status as a string, or a code set by
+///   the plugin's native bridge (always the case on Android).
+/// - [message] is the native SDK's error message.
 class VrtxError implements Exception {
   /// Creates a [VrtxError] with the native [status] code and [message].
   const VrtxError({required this.status, required this.message});
 
-  /// Native status code, e.g. `auth_failed`, `network_error`.
+  /// Status code from the native side, e.g. `INVALID_ENVIRONMENT`.
   final String status;
 
   /// Human-readable message from the native SDK.
